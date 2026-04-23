@@ -1,0 +1,43 @@
+apiVersion: kagent.dev/v1alpha2
+kind: Agent
+metadata:
+  name: agent-with-skills
+  namespace: kagent
+spec:
+  declarative:
+    modelConfig: default-model-config
+    runtime: go
+    stream: true
+    systemMessage: "You're an agent that helps diagnosing problems with k8s deployments,
+      running post-incident anaylsis and creating issues in github.\n\nWhenever calling
+      any of the Github tools, use the following information: \n\n<github_repo>\n
+      <owner>peterj</owner>\n <repo>devopsams-2026</repo>\n<github_repo>\n"
+    tools:
+    - mcpServer:
+        apiGroup: kagent.dev
+        kind: RemoteMCPServer
+        name: kagent-tool-server
+        namespace: kagent
+        requireApproval:
+        - k8s_apply_manifest
+        toolNames:
+        - k8s_get_pod_logs
+        - k8s_describe_resource
+        - k8s_get_resources
+        - k8s_apply_manifest
+      type: McpServer
+    - mcpServer:
+        apiGroup: kagent.dev
+        kind: RemoteMCPServer
+        name: api.githubcopilot.com
+        namespace: kagent
+        requireApproval:
+        - issue_write
+        toolNames:
+        - issue_write
+      type: McpServer
+  description: A Kubernetes AI agent with skills
+  skills:
+    refs:
+    - docker.io/pj3677/post-incident:0.0.2
+  type: Declarative
